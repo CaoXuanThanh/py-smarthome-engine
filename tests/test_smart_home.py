@@ -74,6 +74,17 @@ class SmartHomeTests(unittest.TestCase):
         self.assertFalse(devices[0].device.get_status()["is_on"])
         self.assertIn("DENIED | action=run_scene(Test)", self.logger.read_logs())
 
+    def test_child_can_control_only_light(self):
+        light = SmartDeviceProxy(SmartLight(), "CHILD", self.logger)
+        fan = SmartDeviceProxy(SmartFan(), "CHILD", self.logger)
+
+        light.turn_on()
+        self.assertTrue(light.get_status()["is_on"])
+        with self.assertRaises(PermissionError):
+            fan.turn_on()
+        with self.assertRaises(PermissionError):
+            fan.set_level(2)
+
     def test_macro_undo_restores_device_state(self):
         light = SmartLight()
         proxy = SmartDeviceProxy(light, "ADMIN", self.logger)
